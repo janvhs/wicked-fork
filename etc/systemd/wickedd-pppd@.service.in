@@ -7,3 +7,22 @@ Type=simple
 ExecStart=/usr/sbin/pppd ifname %I nodetach file /run/wicked/pppd/options.%I
 Restart=on-failure
 RestartPreventExitStatus=1 2 5 19
+ProtectSystem=yes
+# Reads config from /root and $HOME, but that's not relevant for a system
+# service
+# https://github.com/ppp-project/ppp/blob/4dc474cacfa045d1ee1b10c388d8c864e3ed3b30/pppd/options.c#L687
+ProtectHome=yes
+# Runs netconfig as part of an up-script, so can basically do whatever it want
+PrivateDevices=no
+# netconfig NIS module can change the system hostname
+ProtectHostname=no
+ProtectClock=no
+# pppd reads /etc/ppp/options and can set /proc/sys/net/ipv4/ip_forward
+# /proc/sys/net/ipv4/ip_dynaddr depending on the options
+ProtectKernelTunables=no
+# pppd requires the kernel module to be loaded already
+# https://github.com/ppp-project/ppp/blob/4dc474cacfa045d1ee1b10c388d8c864e3ed3b30/pppd/sys-linux.c#L2929
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+RestrictRealtime=yes
