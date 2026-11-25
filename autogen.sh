@@ -1,4 +1,4 @@
-#! /bin/bash
+#! /usr/bin/env bash
 
 script=$0
 srcdir=$(dirname ${script})
