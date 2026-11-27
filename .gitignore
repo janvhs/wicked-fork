@@ -67,3 +67,4 @@ testing/*.log
 testing/*.trs
 /html
 test-driver
+/result
