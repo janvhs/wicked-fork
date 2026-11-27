@@ -68,3 +68,4 @@ testing/*.trs
 /html
 test-driver
 /result
+compile_commands.json
