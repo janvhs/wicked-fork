@@ -1,30 +1,17 @@
-{
-  pkgs ? import <nixpkgs> { },
-  wicked ? import ./. { inherit pkgs; },
-}:
+let
+  lockFile = builtins.fromJSON (builtins.readFile ./flake.lock);
+  flake-compat-node = lockFile.nodes.${lockFile.nodes.root.inputs.flake-compat};
+  flake-compat = builtins.fetchTarball {
+    inherit (flake-compat-node.locked) url;
+    sha256 = flake-compat-node.locked.narHash;
+  };
 
-pkgs.mkShell {
-  inputsFrom = [ wicked ];
-
-  packages = builtins.filter (pkgs.lib.meta.availableOn pkgs.stdenv.hostPlatform) (
-    with pkgs;
-    [
-      # Debugger
-      gdb
-      lldb
-      rr
-
-      # Misc
-      bear
-      clang-tools
-      rpm
-    ]
+  flake = (
+    import flake-compat {
+      src = ./.;
+      useBuiltinsFetchTree = true;
+    }
   );
+in
 
-  shellHook = ''
-    # HACK: this is just for checking whether the RPM builds
-    export CUSTOM_RPMBUILD_OPTS='--define "_topdir '"$PWD"'/.rpmbuild" --define "_tmppath /tmp" --define "_dbpath '"$PWD"'/.rpmbuild/rpmdb" --define "_unitdir /usr/lib/systemd/system" --nodeps'
-    mkdir -p .rpmbuild/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
-    printf '%s\n' '*' > .rpmbuild/.gitignore
-  '';
-}
+flake.shellNix
